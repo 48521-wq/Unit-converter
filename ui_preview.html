@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calculator - UI Preview</title>
+<style>
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,'Segoe UI',Arial,sans-serif; background:linear-gradient(160deg,#EEF1FF,#F5F6FA); display:flex; justify-content:center; padding:40px 16px; }
+  .phone { width:340px; background:#0e0f16; border-radius:36px; padding:14px; box-shadow:0 30px 60px rgba(30,31,41,0.4); }
+  .screen { background:#1E1F29; border-radius:24px; padding:20px; box-sizing:border-box; display:flex; flex-direction:column; height:600px; }
+  #display { flex:1; display:flex; align-items:flex-end; justify-content:flex-end; font-size:46px; font-weight:300; color:#F5F6FA; padding:10px; overflow:hidden; word-break:break-all; font-family:-apple-system, Arial, sans-serif; }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(5, 1fr); gap:10px; flex:2.1; }
+  button { border:none; border-radius:16px; font-size:21px; cursor:pointer; color:#F5F6FA; background:#33344A; }
+  button:active { filter:brightness(1.15); }
+  .fn { background:#3D3E52; color:#A0A3BD; font-size:18px; }
+  .op { background:#6C5CE7; color:#fff; }
+  .eq { background:#00CEC9; color:#1E1F29; font-weight:700; grid-row: 4 / span 2; grid-column: 4; }
+  .zero { grid-column: 1 / span 2; grid-row: 5; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen">
+    <div id="display">0</div>
+    <div class="grid">
+      <button class="fn" id="btnClear">C</button>
+      <button class="fn" id="btnBack">⌫</button>
+      <button class="op" data-op="÷">÷</button>
+      <button class="op" data-op="×">×</button>
+
+      <button data-num="7">7</button>
+      <button data-num="8">8</button>
+      <button data-num="9">9</button>
+      <button class="op" data-op="−">−</button>
+
+      <button data-num="4">4</button>
+      <button data-num="5">5</button>
+      <button data-num="6">6</button>
+      <button class="op" data-op="+">+</button>
+
+      <button data-num="1">1</button>
+      <button data-num="2">2</button>
+      <button data-num="3">3</button>
+      <button class="eq" id="btnEquals">=</button>
+
+      <button class="zero" data-num="0">0</button>
+      <button id="btnDecimal">.</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var OPERATORS = "+−×÷";
+  var expression = "";
+  var showingResult = false;
+  var inErrorState = false;
+  var display = document.getElementById("display");
+
+  function isOperator(c) { return OPERATORS.indexOf(c) >= 0; }
+  function updateDisplay(text) { display.textContent = text; }
+
+  function currentNumberSegment() {
+    var lastOpIndex = -1;
+    for (var i = 0; i < expression.length; i++) {
+      if (isOperator(expression[i]) && i !== 0) lastOpIndex = i;
+    }
+    return expression.substring(lastOpIndex + 1);
+  }
+
+  function stripTrailingOperator(text) {
+    var end = text.length;
+    while (end > 0 && isOperator(text[end - 1])) end--;
+    return text.substring(0, end);
+  }
+
+  function tokenize(text) {
+    var tokens = []; var current = "";
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (isOperator(c) && !(i === 0 && c === "−")) {
+        tokens.push(current); current = ""; tokens.push(c);
+      } else { current += c; }
+    }
+    tokens.push(current);
+    return tokens;
+  }
+
+  function evaluate(text) {
+    var tokens = tokenize(text);
+    var reduced = [tokens[0]];
+    var i = 1;
+    while (i < tokens.length) {
+      var op = tokens[i], nextNumber = tokens[i + 1];
+      if (op === "×" || op === "÷") {
+        var left = parseFloat(reduced[reduced.length - 1]);
+        var right = parseFloat(nextNumber);
+        var result;
+        if (op === "×") result = left * right;
+        else { if (right === 0) throw new Error("div0"); result = left / right; }
+        reduced[reduced.length - 1] = String(result);
+      } else { reduced.push(op); reduced.push(nextNumber); }
+      i += 2;
+    }
+    var total = parseFloat(reduced[0]);
+    var j = 1;
+    while (j < reduced.length) {
+      var opp = reduced[j], value = parseFloat(reduced[j + 1]);
+      if (opp === "+") total += value; else total -= value;
+      j += 2;
+    }
+    return total;
+  }
+
+  function formatResult(result) {
+    if (result === Math.floor(result) && isFinite(result)) return String(result);
+    return String(Math.round(result * 1000000) / 1000000);
+  }
+
+  function onDigit(digit) {
+    if (inErrorState || showingResult) { expression = ""; showingResult = false; inErrorState = false; }
+    expression += digit;
+    updateDisplay(expression);
+  }
+
+  function onDecimal() {
+    if (inErrorState || showingResult) { expression = "0"; showingResult = false; inErrorState = false; }
+    var seg = currentNumberSegment();
+    if (seg.indexOf(".") >= 0) return;
+    if (seg === "") expression += "0";
+    expression += ".";
+    updateDisplay(expression);
+  }
+
+  function onOperator(op) {
+    if (inErrorState) return;
+    if (showingResult) showingResult = false;
+    if (expression.length === 0) {
+      if (op === "−") { expression += op; updateDisplay(expression); }
+      return;
+    }
+    var lastChar = expression[expression.length - 1];
+    if (isOperator(lastChar)) expression = expression.substring(0, expression.length - 1) + op;
+    else expression += op;
+    updateDisplay(expression);
+  }
+
+  function onEquals() {
+    if (inErrorState || expression.length === 0) return;
+    var toEval = stripTrailingOperator(expression);
+    if (toEval === "") return;
+    try {
+      var result = evaluate(toEval);
+      var formatted = formatResult(result);
+      expression = formatted;
+      updateDisplay(formatted);
+      showingResult = true;
+    } catch (e) {
+      expression = ""; inErrorState = true; showingResult = false;
+      updateDisplay("Error");
+    }
+  }
+
+  function onClear() { expression = ""; showingResult = false; inErrorState = false; updateDisplay("0"); }
+
+  function onBackspace() {
+    if (inErrorState || showingResult) { onClear(); return; }
+    if (expression.length > 0) expression = expression.substring(0, expression.length - 1);
+    updateDisplay(expression.length === 0 ? "0" : expression);
+  }
+
+  document.querySelectorAll("[data-num]").forEach(function (btn) {
+    btn.addEventListener("click", function () { onDigit(btn.getAttribute("data-num")); });
+  });
+  document.querySelectorAll("[data-op]").forEach(function (btn) {
+    btn.addEventListener("click", function () { onOperator(btn.getAttribute("data-op")); });
+  });
+  document.getElementById("btnDecimal").addEventListener("click", onDecimal);
+  document.getElementById("btnEquals").addEventListener("click", onEquals);
+  document.getElementById("btnClear").addEventListener("click", onClear);
+  document.getElementById("btnBack").addEventListener("click", onBackspace);
+})();
+</script>
+</body>
+</html>

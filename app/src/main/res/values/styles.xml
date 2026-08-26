@@ -1,0 +1,33 @@
+<resources>
+
+    <style name="CalcButtonBase" parent="android:Widget.Material.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="CalcButtonNumber" parent="CalcButtonBase">
+        <item name="android:background">@drawable/bg_btn_number</item>
+        <item name="android:textColor">@color/text_light</item>
+    </style>
+
+    <style name="CalcButtonOperator" parent="CalcButtonBase">
+        <item name="android:background">@drawable/bg_btn_operator</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+
+    <style name="CalcButtonFunction" parent="CalcButtonBase">
+        <item name="android:background">@drawable/bg_btn_function</item>
+        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="CalcButtonEquals" parent="CalcButtonBase">
+        <item name="android:background">@drawable/bg_btn_equals</item>
+        <item name="android:textColor">#1E1F29</item>
+    </style>
+
+</resources>

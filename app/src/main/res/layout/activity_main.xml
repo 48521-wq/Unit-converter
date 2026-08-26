@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_dark"
+    android:padding="16dp">
+
+    <!-- Display: shows the expression being built and, after "=", the result -->
+    <TextView
+        android:id="@+id/tvDisplay"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="bottom|end"
+        android:padding="16dp"
+        android:text="0"
+        android:textSize="52sp"
+        android:textColor="@color/text_light"
+        android:fontFamily="sans-serif-light"
+        android:maxLines="2"
+        android:ellipsize="start"
+        android:scrollHorizontally="true" />
+
+    <!-- Row 0: Clear, Backspace, Divide, Multiply -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button android:id="@+id/btnClear" style="@style/CalcButtonFunction" android:text="C" />
+        <Button android:id="@+id/btnBackspace" style="@style/CalcButtonFunction" android:text="⌫" />
+        <Button android:id="@+id/btnDivide" style="@style/CalcButtonOperator" android:text="÷" />
+        <Button android:id="@+id/btnMultiply" style="@style/CalcButtonOperator" android:text="×" />
+    </LinearLayout>
+
+    <!-- Row 1: 7 8 9 minus -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button android:id="@+id/btn7" style="@style/CalcButtonNumber" android:text="7" />
+        <Button android:id="@+id/btn8" style="@style/CalcButtonNumber" android:text="8" />
+        <Button android:id="@+id/btn9" style="@style/CalcButtonNumber" android:text="9" />
+        <Button android:id="@+id/btnSubtract" style="@style/CalcButtonOperator" android:text="−" />
+    </LinearLayout>
+
+    <!-- Row 2: 4 5 6 plus -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button android:id="@+id/btn4" style="@style/CalcButtonNumber" android:text="4" />
+        <Button android:id="@+id/btn5" style="@style/CalcButtonNumber" android:text="5" />
+        <Button android:id="@+id/btn6" style="@style/CalcButtonNumber" android:text="6" />
+        <Button android:id="@+id/btnAdd" style="@style/CalcButtonOperator" android:text="+" />
+    </LinearLayout>
+
+    <!-- Row 3: 1 2 3 equals -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button android:id="@+id/btn1" style="@style/CalcButtonNumber" android:text="1" />
+        <Button android:id="@+id/btn2" style="@style/CalcButtonNumber" android:text="2" />
+        <Button android:id="@+id/btn3" style="@style/CalcButtonNumber" android:text="3" />
+        <Button android:id="@+id/btnEquals" style="@style/CalcButtonEquals" android:text="=" />
+    </LinearLayout>
+
+    <!-- Row 4: 0 (wide), decimal point -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button android:id="@+id/btn0" style="@style/CalcButtonNumber"
+            android:layout_weight="3" android:text="0" />
+        <Button android:id="@+id/btnDecimal" style="@style/CalcButtonNumber"
+            android:layout_weight="1" android:text="." />
+    </LinearLayout>
+
+</LinearLayout>
